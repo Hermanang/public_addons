@@ -1,6 +1,6 @@
 {
     'name': 'Optique - Reçu de caisse',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.1.0',
     'category': 'Optique/Bridge',
     'summary': "Reçu de caisse style ticket POS (80mm) pour les devis d'optique",
     'description': """

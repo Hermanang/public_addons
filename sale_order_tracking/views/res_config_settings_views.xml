@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_tracking" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.tracking</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='quotation_order_setting_container']" position="after">
+                <block title="Suivi de commande client" name="order_tracking_setting_container">
+                    <setting id="tracking_notifications" company_dependent="1"
+                             string="Notifications client"
+                             help="Le client est prévenu une seule fois pour la dernière étape atteinte, après le délai de stabilisation.">
+                        <div class="content-group">
+                            <div class="mt-2"><field name="tracking_sms_enabled"/> <label for="tracking_sms_enabled"/></div>
+                            <div><field name="tracking_mail_enabled"/> <label for="tracking_mail_enabled"/></div>
+                            <div class="mt-2">
+                                <label for="tracking_notify_delay" class="o_light_label"/>
+                                <field name="tracking_notify_delay" class="oe_inline"/>
+                            </div>
+                            <div class="mt-2">
+                                <button name="%(sale_order_tracking.action_sale_order_tracking_stage)d" type="action"
+                                        string="Étapes de suivi client" class="btn-link" icon="oi-arrow-right"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="tracking_search" company_dependent="1"
+                             string="Recherche publique (/track)"
+                             help="Limitation des tentatives infructueuses par adresse IP et durée d'accès après remise.">
+                        <div class="content-group">
+                            <div class="mt-2">
+                                <label for="tracking_search_max_attempts" class="o_light_label"/>
+                                <field name="tracking_search_max_attempts" class="oe_inline"/>
+                            </div>
+                            <div>
+                                <label for="tracking_search_window" class="o_light_label"/>
+                                <field name="tracking_search_window" class="oe_inline"/>
+                            </div>
+                            <div>
+                                <label for="tracking_public_days" class="o_light_label"/>
+                                <field name="tracking_public_days" class="oe_inline"/>
+                            </div>
+                            <div>
+                                <label for="tracking_inactive_days" class="o_light_label"/>
+                                <field name="tracking_inactive_days" class="oe_inline"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="tracking_logo" company_dependent="1"
+                             string="Logo de la page de suivi"
+                             help="Version claire du logo, posée sur le bandeau marine de la page de suivi et des emails. Sans logo, le nom de la société est affiché.">
+                        <field name="tracking_logo" widget="image" class="w-50 mt-2" style="background-color:#04194A; padding:8px;" options="{'size': [0, 60]}"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

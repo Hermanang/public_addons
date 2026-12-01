@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Pages publiques de suivi : documents autonomes, hors site et hors portail.
+        Aucun menu, aucun lien vers /my, aucun script. Elles ne reçoivent que des
+        valeurs simples préparées par le serveur (sale.order._tracking_get_public_values).
+    -->
+
+    <template id="tracking_page_head" name="Suivi de commande : en-tête">
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <meta name="robots" content="noindex, nofollow"/>
+        <meta name="referrer" content="no-referrer"/>
+        <link rel="icon" href="data:,"/>
+        <title><t t-out="page_title"/> · <t t-out="company_name"/></title>
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&amp;family=Poppins:wght@400;500;600&amp;display=swap"/>
+        <link rel="stylesheet" href="/sale_order_tracking/static/src/css/order_tracking.css"/>
+    </template>
+
+    <!-- Bandeau (comme le site officiel) : logo de suivi sur la couleur principale, sinon le nom -->
+    <template id="tracking_page_band" name="Suivi de commande : bandeau">
+        <header class="header-band">
+            <img t-if="company_logo" t-att-src="company_logo" t-att-alt="company_name" class="header-band__logo"/>
+            <span t-else="" class="header-band__name" t-out="company_name"/>
+        </header>
+    </template>
+
+    <!-- Statut d'une commande (lien /track/<code>) -->
+    <template id="tracking_status_page" name="Suivi de commande : statut">
+        <t t-set="company_name" t-value="tracking['company_name']"/>
+        <t t-set="company_logo" t-value="tracking['company_logo']"/>
+        <t t-set="current" t-value="tracking['current']"/>
+        <t t-set="pickup" t-value="tracking['pickup']"/>
+        <t t-set="page_title">Suivi de commande</t>
+        &lt;!DOCTYPE html&gt;
+        <html lang="fr">
+            <head><t t-call="sale_order_tracking.tracking_page_head"/></head>
+            <body>
+                <t t-call="sale_order_tracking.tracking_page_band"/>
+                <main class="page">
+                    <p class="order-ref">
+                        Commande <t t-out="tracking['order_name']"/> · Code <code t-out="tracking['code']"/>
+                    </p>
+
+                    <header t-attf-class="hero-status #{'hero-status--complete' if current['kind'] == 'delivered' else ''}">
+                        <t t-if="current['kind'] == 'delivered'">
+                            <h1>Merci de votre confiance</h1>
+                            <p class="subtitle" t-if="current['date']">
+                                <t t-out="current['name']"/> le <time t-out="current['date']"/>
+                            </p>
+                        </t>
+                        <t t-else="">
+                            <h1 t-out="current['name']"/>
+                            <p class="subtitle" t-if="current['date']">depuis le <time t-out="current['date']"/></p>
+                        </t>
+                    </header>
+
+                    <section t-if="pickup" class="pickup-card" aria-labelledby="pickup-heading">
+                        <p class="pickup-card__header" id="pickup-heading">À retirer en boutique</p>
+                        <h2 class="pickup-card__shop" t-out="pickup['shop']"/>
+                        <p class="pickup-card__info" t-if="pickup['info']" t-out="pickup['info']"/>
+                        <div class="pickup-card__actions" t-if="pickup['phone_uri'] or pickup['map_url']">
+                            <a t-if="pickup['phone_uri']" t-attf-href="tel:#{pickup['phone_uri']}" class="btn btn--primary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+                                </svg>
+                                Appeler
+                            </a>
+                            <a t-if="pickup['map_url']" t-att-href="pickup['map_url']" target="_blank" rel="noopener noreferrer" class="btn btn--secondary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+                                </svg>
+                                Itinéraire
+                            </a>
+                        </div>
+                    </section>
+                    <div t-elif="current['kind'] == 'progress' and current['description']" class="status-note">
+                        <p t-out="current['description']"/>
+                    </div>
+
+                    <ol class="timeline" aria-label="Étapes de la commande">
+                        <li t-foreach="tracking['timeline']" t-as="step"
+                            t-attf-class="timeline__item timeline__item--#{'upcoming' if step['state'] == 'todo' else ('done' if current['kind'] == 'delivered' else step['state'])}"
+                            t-att-aria-current="'step' if step['state'] == 'current' else None">
+                            <span class="timeline__marker"/>
+                            <div class="timeline__content">
+                                <span class="timeline__label" t-out="step['name']"/>
+                                <span class="timeline__date" t-out="step['date'] or '—'"/>
+                            </div>
+                        </li>
+                    </ol>
+
+                    <footer class="footer">
+                        <p class="footer__reminder" t-if="pickup">Présentez votre reçu en boutique pour retirer vos lunettes.</p>
+                        <p class="footer__reminder" t-elif="current['kind'] == 'delivered'">Pour toute question concernant votre commande, n'hésitez pas à nous contacter.</p>
+                        <p class="footer__legal">© <t t-out="company_name"/></p>
+                    </footer>
+                </main>
+            </body>
+        </html>
+    </template>
+
+    <!-- Recherche (/track) : n'affiche rien, redirige vers /track/<code> -->
+    <template id="tracking_search_page" name="Suivi de commande : recherche">
+        <t t-set="page_title">Suivre ma commande</t>
+        &lt;!DOCTYPE html&gt;
+        <html lang="fr">
+            <head><t t-call="sale_order_tracking.tracking_page_head"/></head>
+            <body>
+                <t t-call="sale_order_tracking.tracking_page_band"/>
+                <main class="page search-page">
+                    <h1 class="search-title">Suivre ma commande</h1>
+
+                    <nav class="tabs" aria-label="Mode de recherche">
+                        <a href="/track" t-attf-class="tab #{'tab--active' if mode == 'code' else ''}"
+                           t-att-aria-current="'page' if mode == 'code' else None">Code de suivi</a>
+                        <a href="/track?mode=order" t-attf-class="tab #{'tab--active' if mode == 'order' else ''}"
+                           t-att-aria-current="'page' if mode == 'order' else None">N° de commande</a>
+                    </nav>
+
+                    <div t-if="rate_limited" class="error-message error-message--rate-limit" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <p>Trop de tentatives. Merci de réessayer dans quelques minutes.</p>
+                    </div>
+                    <div t-elif="error" class="error-message" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                        </svg>
+                        <p>Aucune commande ne correspond à ces informations. Vérifiez votre saisie.</p>
+                    </div>
+
+                    <form t-attf-action="/track?mode=#{mode}" method="post" class="search-form">
+                        <input type="hidden" name="csrf_token" t-att-value="csrf_token"/>
+                        <input type="hidden" name="mode" t-att-value="mode"/>
+                        <t t-if="mode == 'order'">
+                            <div class="form-group">
+                                <label for="order_name" class="form-label">Numéro de commande</label>
+                                <input type="text" id="order_name" name="order_name" class="form-input"
+                                       placeholder="S01573" autocomplete="off" required="required" maxlength="64"
+                                       t-att-value="order_name" t-att-disabled="rate_limited or None"/>
+                            </div>
+                            <div class="form-group">
+                                <label for="contact" class="form-label">Téléphone ou email</label>
+                                <input type="text" id="contact" name="contact" class="form-input"
+                                       placeholder="77 123 45 67 ou email@exemple.sn" autocomplete="off"
+                                       required="required" maxlength="128" t-att-disabled="rate_limited or None"/>
+                            </div>
+                        </t>
+                        <div t-else="" class="form-group">
+                            <label for="code" class="form-label">Code de suivi</label>
+                            <input type="text" id="code" name="code" class="form-input form-input--code"
+                                   placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters"
+                                   spellcheck="false" maxlength="9" required="required"
+                                   pattern="[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}" title="Format : XXXX-XXXX (8 caractères)"
+                                   t-att-disabled="rate_limited or None"/>
+                        </div>
+                        <button type="submit" class="btn btn--primary btn--full" t-att-disabled="rate_limited or None">Voir le suivi</button>
+                    </form>
+                    <p class="form-helper" t-if="mode == 'order'">Le numéro de commande figure sur votre reçu.</p>
+                    <p class="form-helper" t-else="">Le code figure sur votre reçu et dans nos messages (SMS ou email).</p>
+
+                    <footer class="footer">
+                        <p class="footer__legal">© <t t-out="company_name"/></p>
+                    </footer>
+                </main>
+                <script t-if="mode != 'order'" src="/sale_order_tracking/static/src/js/tracking_code_input.js" defer="defer"/>
+            </body>
+        </html>
+    </template>
+
+</odoo>

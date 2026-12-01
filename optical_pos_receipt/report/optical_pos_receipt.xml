@@ -274,6 +274,12 @@
             <div class="lo-rcpt-subtitle">
                 Dossier N° : <strong t-out="doc.name or ''"/>
             </div>
+            <!-- Code de suivi (module sale_order_tracking, optionnel : pas de dépendance) -->
+            <div class="lo-rcpt-subtitle"
+                 t-if="'tracking_code' in doc._fields and doc.tracking_code and doc.state == 'sale'">
+                Code de suivi : <strong t-out="doc.tracking_code_display"/>
+                <div><t t-out="doc.get_base_url()"/>/track</div>
+            </div>
 
             <div class="lo-rcpt-dash">--------------------------------</div>
 

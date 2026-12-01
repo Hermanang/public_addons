@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_saleorder_document_tracking" inherit_id="sale.report_saleorder_document">
+        <!-- Code seul dans la rangée d'informations, au format de « Date » et « Vendeur » -->
+        <xpath expr="//div[@id='informations']" position="inside">
+            <div class="col" name="informations_tracking" t-if="doc.tracking_code and doc.state == 'sale'">
+                <strong>Code de suivi</strong>
+                <div t-out="doc.tracking_code_display"/>
+            </div>
+        </xpath>
+        <!-- Lien de suivi : une ligne discrète, sous les conditions générales -->
+        <xpath expr="//span[@name='order_note']" position="after">
+            <p class="small mt-2" name="tracking_link" t-if="doc.tracking_code and doc.state == 'sale'">
+                Suivez votre commande sur <t t-out="doc.get_base_url()"/>/track avec le code
+                <strong t-out="doc.tracking_code_display"/>.
+            </p>
+        </xpath>
+    </template>
+</odoo>

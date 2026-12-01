@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_location_form_tracking" model="ir.ui.view">
+        <field name="name">stock.location.form.tracking</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <!-- Section à part, après « Logistique » (emplacements internes seulement) -->
+            <xpath expr="//group[@name='additional_info']/.." position="inside">
+                <group string="Retrait client (suivi de commande)" name="customer_pickup"
+                       invisible="usage != 'internal'">
+                    <field name="is_customer_pickup"/>
+                    <field name="customer_pickup_info" invisible="not is_customer_pickup"
+                           placeholder="Adresse, horaires…"/>
+                    <field name="customer_pickup_phone" invisible="not is_customer_pickup" widget="phone"/>
+                    <field name="customer_pickup_map_url" invisible="not is_customer_pickup" widget="url"
+                           placeholder="https://maps.app.goo.gl/…"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

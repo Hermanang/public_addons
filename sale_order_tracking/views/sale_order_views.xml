@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_tracking" model="ir.ui.view">
+        <field name="name">sale.order.form.tracking</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Suivi client" name="tracking" invisible="state != 'sale'">
+                    <group>
+                        <group>
+                            <field name="tracking_code_display"/>
+                            <field name="tracking_url" widget="url"/>
+                            <field name="tracking_stage_id"/>
+                            <field name="tracking_stage_date"/>
+                        </group>
+                        <group>
+                            <field name="tracking_notified_stage_id"/>
+                            <field name="tracking_late"/>
+                            <field name="tracking_late_activity_id" invisible="not tracking_late_activity_id"/>
+                            <field name="tracking_manual_available" invisible="1"/>
+                            <button name="action_tracking_mark_manual" type="object"
+                                    string="Valider l'étape manuelle" class="btn-secondary" colspan="2"
+                                    invisible="not tracking_manual_available"/>
+                        </group>
+                    </group>
+                    <field name="tracking_line_ids" nolabel="1">
+                        <list>
+                            <field name="stage_id"/>
+                            <field name="date_reached" placeholder="—"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_order_tree_tracking" model="ir.ui.view">
+        <field name="name">sale.order.list.tracking</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <list position="inside">
+                <field name="tracking_stage_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sales_order_filter_tracking" model="ir.ui.view">
+        <field name="name">sale.order.search.tracking</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <filter name="tracking_late" string="Suivis en retard" domain="[('tracking_late', '=', True)]"/>
+            </filter>
+            <filter name="customer" position="after">
+                <filter name="group_tracking_stage" string="Étape de suivi" context="{'group_by': 'tracking_stage_id'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="action_server_tracking_recompute" model="ir.actions.server">
+        <field name="name">Recalculer le suivi (sans notifier)</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">records._tracking_backfill(reset=True)</field>
+    </record>
+</odoo>

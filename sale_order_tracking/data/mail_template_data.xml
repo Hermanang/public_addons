@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mail_template_tracking_default" model="mail.template">
+            <field name="name">Suivi de commande : changement d'étape</field>
+            <field name="model_id" ref="sale.model_sale_order"/>
+            <field name="subject">{{ object.company_id.name }} - Commande {{ object.name }} : {{ object.tracking_stage_id.name }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or object.user_id.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="margin:0; padding:0; background-color:#FFFFFF;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;">
+<tr><td align="center" style="padding:40px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px; font-family:Helvetica, Arial, sans-serif; color:#111111;">
+    <tr><td align="center" bgcolor="#04194A" style="background-color:#04194A; padding:22px 20px; border-radius:12px 12px 0 0;">
+        <img t-if="object.company_id.tracking_logo" t-att-src="'%s/track/logo/%s' % (object.get_base_url(), object.company_id.id)" t-att-alt="object.company_id.name" height="40" style="display:block; height:40px; width:auto; border:0;"/>
+        <span t-else="" style="font-size:12px; font-weight:bold; letter-spacing:3px; text-transform:uppercase; color:#FFFFFF;" t-out="object.company_id.name or ''"/>
+    </td></tr>
+    <tr><td style="height:28px; line-height:28px; font-size:0;">&#160;</td></tr>
+    <tr><td align="center" style="font-family:Georgia, 'Times New Roman', serif; font-size:28px; line-height:34px; color:#111111; padding-bottom:12px;">
+        <t t-out="object.tracking_stage_id.name or ''"/>
+    </td></tr>
+    <tr><td align="center" style="font-size:14px; line-height:22px; color:#666666; padding-bottom:28px;">
+        Bonjour <t t-out="object.partner_id.name or ''"/>, voici l'avancement de votre commande <strong style="color:#04194A;" t-out="object.name or ''"/>.
+    </td></tr>
+    <tr t-if="object.tracking_stage_id.trigger_type == 'pickup_location' and object.tracking_pickup_shop"><td style="padding-bottom:28px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF; border:1px solid #E5E5E5; border-radius:12px;">
+            <tr><td style="padding:22px 24px;">
+                <div style="font-size:11px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:#8A6D28; padding-bottom:10px;">À retirer en boutique</div>
+                <div style="font-family:Georgia, 'Times New Roman', serif; font-size:20px; color:#111111; padding-bottom:6px;" t-out="object.tracking_pickup_shop"/>
+                <div t-if="object.tracking_pickup_name != object.tracking_pickup_shop" style="font-size:14px; line-height:22px; color:#666666; white-space:pre-line;" t-out="object.tracking_pickup_name"/>
+            </td></tr>
+        </table>
+    </td></tr>
+    <tr t-elif="object.tracking_stage_id.description"><td align="center" style="font-size:14px; line-height:22px; color:#666666; padding-bottom:28px;">
+        <t t-out="object.tracking_stage_id.description"/>
+    </td></tr>
+    <tr><td align="center" style="padding-bottom:24px;">
+        <a t-att-href="object.tracking_url" style="display:inline-block; background-color:#04194A; color:#FFFFFF; font-size:14px; font-weight:bold; text-decoration:none; padding:14px 28px; border-radius:10px;">Suivre ma commande</a>
+    </td></tr>
+    <tr><td align="center" style="font-size:13px; color:#666666; padding-bottom:36px;">
+        Code de suivi : <span style="font-weight:bold; letter-spacing:1px; color:#04194A;" t-out="object.tracking_code_display or ''"/>
+    </td></tr>
+    <tr><td align="center" style="font-size:11px; color:#666666; border-top:1px solid #E5E5E5; padding-top:20px;">
+        <t t-out="object.company_id.name or ''"/><t t-if="object.company_id.phone"> · <t t-out="object.company_id.phone"/></t>
+    </td></tr>
+</table>
+</td></tr>
+</table>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>
