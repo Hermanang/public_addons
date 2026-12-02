@@ -210,6 +210,31 @@ class TestTrackingPage(TrackingTopologyMixin, HttpCase):
         self.assertEqual(self.url_open('/track/logo/%s' % company.id).status_code, 404)
         self.assertNotIn('<img', self.url_open(url).text)
 
+    def test_26i_public_tracking_url(self):
+        """Sous-domaine dédié : seuls les liens de suivi changent d'adresse."""
+        company = self.order.company_id
+        code = self.order.tracking_code
+        erp_url = self.order.get_base_url()
+        company.tracking_public_url = False
+        self.assertEqual(self.order.tracking_url, '%s/track/%s' % (erp_url, code))
+
+        company.tracking_public_url = 'https://suivi.example.com/'
+        self.assertEqual(self.order.tracking_base_url, 'https://suivi.example.com')
+        self.assertEqual(self.order.tracking_url, 'https://suivi.example.com/track/%s' % code)
+        self.assertEqual(self.order.get_base_url(), erp_url, "Les autres liens restent sur l'ERP")
+
+        company.tracking_logo = ('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk'
+                                 '+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+        template = self.env.ref('sale_order_tracking.mail_template_tracking_default')
+        body = str(template._render_field('body_html', self.order.ids)[self.order.id])
+        self.assertIn('https://suivi.example.com/track/logo/%s' % company.id, body)
+        self.assertIn('https://suivi.example.com/track/%s' % code, body)
+
+        for bad in ('suivi.example.com', 'https://suivi.example.com/track', 'javascript:alert(1)',
+                    'https://suivi example.com'):
+            with self.assertRaises(ValidationError, msg=bad):
+                company.write({'tracking_public_url': bad})
+
     # ------------------------------------------------------------------
     # AC 27 — lien direct
     # ------------------------------------------------------------------

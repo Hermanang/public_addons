@@ -19,6 +19,10 @@ class TestTrackingReport(TrackingCommon):
         self.assertNotIn('/track', ''.join(informations[:2]))
         self.assertIn('name="tracking_link"', html)
 
+        order.company_id.tracking_public_url = 'https://suivi.example.com'
+        html = Report._render_qweb_html('sale.report_saleorder', order.ids)[0].decode()
+        self.assertIn('https://suivi.example.com/track', html)
+
         quotation = self._make_order(self.wh_a, self.p_stock_a)
         html = Report._render_qweb_html('sale.report_saleorder', quotation.ids)[0].decode()
         self.assertNotIn('Code de suivi', html)

@@ -1,4 +1,5 @@
 import base64
+import re
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -13,6 +14,12 @@ class ResCompany(models.Model):
         help="Affiché sur le bandeau de couleur principale (marine) de la page de suivi et des "
              "emails : utiliser une version claire du logo (PNG, JPEG ou WebP). "
              "Sans logo, le nom de la société est affiché.",
+    )
+    tracking_public_url = fields.Char(
+        "Adresse publique du suivi",
+        help="Adresse dédiée à la page de suivi, par exemple https://suivi.mondomaine.com, "
+             "servie par le reverse proxy. Utilisée dans les SMS, les emails et le bon de "
+             "commande. Vide : adresse de l'ERP (web.base.url).",
     )
     tracking_sms_enabled = fields.Boolean(
         "Notifier par SMS", default=False,
@@ -50,6 +57,17 @@ class ResCompany(models.Model):
              "opérations n'ont jamais été validées). Doit dépasser le délai de fabrication "
              "le plus long.",
     )
+
+    _TRACKING_PUBLIC_URL_RE = re.compile(r'^https?://[A-Za-z0-9.-]+(:\d+)?/?$')
+
+    @api.constrains('tracking_public_url')
+    def _check_tracking_public_url(self):
+        for company in self:
+            url = (company.tracking_public_url or '').strip()
+            if url and not self._TRACKING_PUBLIC_URL_RE.match(url):
+                raise ValidationError(self.env._(
+                    "L'adresse publique du suivi doit être de la forme https://suivi.mondomaine.com "
+                    "(sans chemin)."))
 
     @api.constrains('tracking_search_window', 'tracking_search_max_attempts', 'tracking_notify_delay',
                     'tracking_public_days', 'tracking_inactive_days')

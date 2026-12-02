@@ -15,7 +15,7 @@
 <tr><td align="center" style="padding:40px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px; font-family:Helvetica, Arial, sans-serif; color:#111111;">
     <tr><td align="center" bgcolor="#04194A" style="background-color:#04194A; padding:22px 20px; border-radius:12px 12px 0 0;">
-        <img t-if="object.company_id.tracking_logo" t-att-src="'%s/track/logo/%s' % (object.get_base_url(), object.company_id.id)" t-att-alt="object.company_id.name" height="40" style="display:block; height:40px; width:auto; border:0;"/>
+        <img t-if="object.company_id.tracking_logo" t-att-src="'%s/track/logo/%s' % (object.tracking_base_url, object.company_id.id)" t-att-alt="object.company_id.name" height="40" style="display:block; height:40px; width:auto; border:0;"/>
         <span t-else="" style="font-size:12px; font-weight:bold; letter-spacing:3px; text-transform:uppercase; color:#FFFFFF;" t-out="object.company_id.name or ''"/>
     </td></tr>
     <tr><td style="height:28px; line-height:28px; font-size:0;">&#160;</td></tr>

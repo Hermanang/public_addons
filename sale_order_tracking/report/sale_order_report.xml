@@ -11,7 +11,7 @@
         <!-- Lien de suivi : une ligne discrète, sous les conditions générales -->
         <xpath expr="//span[@name='order_note']" position="after">
             <p class="small mt-2" name="tracking_link" t-if="doc.tracking_code and doc.state == 'sale'">
-                Suivez votre commande sur <t t-out="doc.get_base_url()"/>/track avec le code
+                Suivez votre commande sur <t t-out="doc.tracking_base_url"/>/track avec le code
                 <strong t-out="doc.tracking_code_display"/>.
             </p>
         </xpath>

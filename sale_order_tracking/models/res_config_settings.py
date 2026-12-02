@@ -4,6 +4,7 @@ from odoo import fields, models
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
+    tracking_public_url = fields.Char(related='company_id.tracking_public_url', readonly=False)
     tracking_logo = fields.Image(related='company_id.tracking_logo', readonly=False)
     tracking_sms_enabled = fields.Boolean(related='company_id.tracking_sms_enabled', readonly=False)
     tracking_mail_enabled = fields.Boolean(related='company_id.tracking_mail_enabled', readonly=False)

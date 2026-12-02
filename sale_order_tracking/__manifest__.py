@@ -1,6 +1,6 @@
 {
     'name': 'Suivi de commande client',
-    'version': '18.0.1.1.0',
+    'version': '18.0.1.2.0',
     'category': 'Sales',
     'summary': "Étapes de suivi côté client, page publique de suivi, recherche et notifications",
     'description': """

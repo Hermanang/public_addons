@@ -50,6 +50,7 @@ class SaleOrder(models.Model):
         'mail.activity', "Activité de retard", readonly=True, copy=False, ondelete='set null')
     tracking_line_ids = fields.One2many(
         'sale.order.tracking.line', 'order_id', "Historique de suivi", readonly=True, copy=False)
+    tracking_base_url = fields.Char("Adresse de la page de suivi", compute='_compute_tracking_url')
     tracking_url = fields.Char("Lien de suivi", compute='_compute_tracking_url')
     tracking_pickup_shop = fields.Char("Boutique de retrait", compute='_compute_tracking_pickup')
     tracking_manual_available = fields.Boolean(compute='_compute_tracking_manual_available')
@@ -69,12 +70,16 @@ class SaleOrder(models.Model):
             code = order.tracking_code
             order.tracking_code_display = f"{code[:4]}-{code[4:]}" if code else False
 
-    @api.depends('tracking_code')
+    @api.depends('tracking_code', 'company_id.tracking_public_url')
     def _compute_tracking_url(self):
+        """Adresse dédiée au suivi (sous-domaine public) si elle est réglée, sinon celle de l'ERP.
+        Seuls les liens de suivi en dépendent : les autres liens (portail, documents) restent
+        sur l'adresse de l'ERP."""
         for order in self:
-            order.tracking_url = (
-                f"{order.get_base_url()}/track/{order.tracking_code}" if order.tracking_code else False
-            )
+            public_url = (order.company_id.tracking_public_url or '').strip().rstrip('/')
+            base_url = public_url or order.get_base_url()
+            order.tracking_base_url = base_url
+            order.tracking_url = f"{base_url}/track/{order.tracking_code}" if order.tracking_code else False
 
     @api.depends('state', 'tracking_stage_id')
     def _compute_tracking_manual_available(self):
