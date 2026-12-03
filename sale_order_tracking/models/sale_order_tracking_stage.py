@@ -1,6 +1,26 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+# Icônes de la page publique (dessinées par le gabarit tracking_icon, aucune image externe).
+TRACKING_ICONS = [
+    ('check', "Document validé"),
+    ('tool', "Outil (fabrication, atelier)"),
+    ('box', "Colis"),
+    ('truck', "Camion (expédition)"),
+    ('bag', "Sac (retrait en boutique)"),
+    ('check_circle', "Terminé"),
+    ('star', "Étoile"),
+    ('glasses', "Lunettes"),
+]
+# Icône proposée selon le déclencheur (modifiable ensuite sur l'étape).
+TRACKING_DEFAULT_ICONS = {
+    'confirm': 'check',
+    'picking_type': 'tool',
+    'manual': 'tool',
+    'pickup_location': 'bag',
+    'delivered': 'check_circle',
+}
+
 
 class SaleOrderTrackingStage(models.Model):
     _name = 'sale.order.tracking.stage'
@@ -25,6 +45,11 @@ class SaleOrderTrackingStage(models.Model):
         help="Événement Odoo existant qui fait atteindre cette étape.\n"
              "Opérations : l'étape est atteinte quand toutes les opérations concernées "
              "(non annulées, reliquats compris) de la commande sont validées.",
+    )
+    icon = fields.Selection(
+        TRACKING_ICONS, string="Icône", compute='_compute_icon', store=True, readonly=False,
+        required=True, precompute=True,
+        help="Icône affichée au client sur la page de suivi (étapes et anneau d'avancement).",
     )
     picking_type_ids = fields.Many2many(
         'stock.picking.type', string="Types d'opération",
@@ -53,6 +78,11 @@ class SaleOrderTrackingStage(models.Model):
         'res.users', "Responsable de l'alerte",
         help="À défaut, le vendeur de la commande.",
     )
+
+    @api.depends('trigger_type')
+    def _compute_icon(self):
+        for stage in self:
+            stage.icon = TRACKING_DEFAULT_ICONS.get(stage.trigger_type, 'box')
 
     @api.constrains('trigger_type', 'picking_type_ids')
     def _check_picking_types(self):

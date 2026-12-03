@@ -30,6 +30,7 @@
                     <group>
                         <group string="Affichage client">
                             <field name="description"/>
+                            <field name="icon"/>
                             <field name="sequence"/>
                             <field name="active" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>

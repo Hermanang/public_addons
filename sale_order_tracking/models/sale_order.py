@@ -25,6 +25,22 @@ def _tracking_max_stage(a, b):
     return a if _tracking_stage_key(a) >= _tracking_stage_key(b) else b
 
 
+# Anneau d'avancement de la page publique : cercle de rayon 52 (viewBox 120×120).
+TRACKING_RING_CIRCUMFERENCE = 326.73
+
+
+def _tracking_ring(position, total, icon, done=False):
+    """Valeurs simples de l'anneau : arc rempli, libellé et icône centrale."""
+    ratio = 1.0 if done or not total else min(max(position / total, 0.0), 1.0)
+    return {
+        'icon': icon,
+        'done': done,
+        'label': "TERMINÉ" if done else "ÉTAPE %s/%s" % (position, total),
+        'dasharray': '%.2f' % TRACKING_RING_CIRCUMFERENCE,
+        'dashoffset': '%.2f' % (TRACKING_RING_CIRCUMFERENCE * (1 - ratio)),
+    }
+
+
 def _commit_if_not_test(cr):
     if not odoo_module.current_test:
         cr.commit()
@@ -595,6 +611,9 @@ class SaleOrder(models.Model):
             if pickup['map_url'] and not pickup['map_url'].lower().startswith('https://'):
                 pickup['map_url'] = False
             pickup['phone_uri'] = re.sub(r'[^0-9+]', '', pickup['phone'] or '') or False
+        timeline = order._tracking_get_timeline()
+        delivered = current['kind'] == 'delivered'
+        index = next((i for i, step in enumerate(timeline) if step['state'] == 'current'), len(timeline) - 1)
         return {
             'company_name': company.name,
             'company_logo': company._tracking_logo_url(),
@@ -602,11 +621,14 @@ class SaleOrder(models.Model):
             'code': order.tracking_code_display,
             'current': current,
             'pickup': pickup,
+            'progress': _tracking_ring(index + 1, len(timeline), stage.icon or 'check', delivered),
             'timeline': [{
                 'name': step['name'],
                 'state': step['state'],
                 'date': fmt_day(step['date']),
-            } for step in order._tracking_get_timeline()],
+                # Étapes franchies d'une commande en cours : coche ; sinon l'icône de l'étape.
+                'icon': 'check' if step['state'] == 'done' and not delivered else (step['stage'].icon or 'check'),
+            } for step in timeline],
         }
 
     # ------------------------------------------------------------------

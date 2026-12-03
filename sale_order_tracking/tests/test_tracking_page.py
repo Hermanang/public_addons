@@ -121,6 +121,49 @@ class TestTrackingPage(TrackingTopologyMixin, HttpCase):
         self.assertIn('Merci de votre confiance', html)
         self.assertNotIn('timeline__item--upcoming', html)
 
+    def test_26j_progress_ring_and_icons(self):
+        """Maquette v4 : anneau d'avancement et icône par étape, dessinés côté serveur."""
+        # Icône proposée selon le déclencheur, modifiable ensuite.
+        self.assertEqual((self.s10.icon, self.s20.icon, self.s30.icon, self.s40.icon),
+                         ('check', 'tool', 'bag', 'check_circle'))
+        order = self._confirm(self._make_order(self.wh_a, [self.p_stock_a]))
+        self._validate(self._open(order, self.wh_a, 'PICK'))
+        steps = order._tracking_get_public_values()['timeline']
+        position = [step['state'] for step in steps].index('current') + 1
+        progress = order._tracking_get_public_values()['progress']
+        self.assertEqual(progress['label'], 'ÉTAPE %s/%s' % (position, len(steps)))
+        self.assertEqual(progress['icon'], 'tool')
+        self.assertGreater(float(progress['dashoffset']), 0)
+        html = self.url_open('/track/%s' % order.tracking_code).text
+        self.assertIn('class="ring"', html)
+        self.assertIn('ÉTAPE %s/%s' % (position, len(steps)), html)
+        self.assertIn('stroke-dashoffset="%s"' % progress['dashoffset'], html)
+        self.assertNotIn(' style=', html, "Aucun style en ligne (CSP)")
+
+        self.s40.icon = 'glasses'
+        for code in ('PACK', 'OUT'):
+            self._validate(self._open(order, self.wh_a, code))
+        progress = order._tracking_get_public_values()['progress']
+        self.assertEqual((progress['label'], progress['icon'], progress['dashoffset']),
+                         ('TERMINÉ', 'glasses', '0.00'))
+        html = self.url_open('/track/%s' % order.tracking_code).text
+        self.assertIn('TERMINÉ', html)
+        self.assertIn('hero--nobody', html, "Commande remise : anneau sur la ligne du titre")
+
+    def test_26k_search_emblem(self):
+        """Page de recherche : emblème décoratif (icône de la dernière étape), sans étape."""
+        company = self.order.company_id
+        company.write({'tracking_search_title': 'Vos lunettes prennent forme',
+                       'tracking_search_text': 'Suivez chaque étape.'})
+        self.s40.icon = 'glasses'
+        html = self.url_open('/track').text
+        self.assertIn('ring--emblem', html)
+        self.assertIn('<circle cx="6" cy="15" r="4">', html, "Icône lunettes de la dernière étape")
+        self.assertNotIn('ÉTAPE', html)
+        self.assertIn('Vos lunettes prennent forme', html)
+        self.assertIn('Suivez chaque étape.', html)
+        self.assertNotIn(' style=', html, "Aucun style en ligne (CSP)")
+
     def test_26f_public_access_expires_after_delivery(self):
         self._run_chain_a(self.order)
         self.assertEqual(self.order.tracking_stage_id.trigger_type, 'delivered')

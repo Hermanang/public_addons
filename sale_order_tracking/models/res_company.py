@@ -21,6 +21,15 @@ class ResCompany(models.Model):
              "servie par le reverse proxy. Utilisée dans les SMS, les emails et le bon de "
              "commande. Vide : adresse de l'ERP (web.base.url).",
     )
+    tracking_search_title = fields.Char(
+        "Accroche de la page de recherche", translate=True, default="Votre commande avance",
+        help="Titre du panneau latéral de la page /track (grand écran).",
+    )
+    tracking_search_text = fields.Char(
+        "Texte de la page de recherche", translate=True,
+        default="Suivez chaque étape, de la confirmation jusqu'à la remise.",
+        help="Texte sous l'accroche du panneau latéral de la page /track (grand écran).",
+    )
     tracking_sms_enabled = fields.Boolean(
         "Notifier par SMS", default=False,
         help="Envoie un SMS au client quand sa commande atteint une étape notifiable.",

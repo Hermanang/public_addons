@@ -94,9 +94,14 @@ class OrderTrackingController(http.Controller):
 
     def _tracking_render_search(self, values, status=200):
         company = request.env.company
+        # Emblème décoratif (aucune commande identifiée) : icône de la dernière étape.
+        last_stage = request.env['sale.order.tracking.stage'].sudo()._get_tracking_stages(company)[-1:]
         values = dict(
             values, company_name=company.name, company_logo=company._tracking_logo_url(),
             csrf_token=request.csrf_token(),
+            emblem_icon=last_stage.icon or 'check_circle',
+            search_title=company.tracking_search_title or False,
+            search_text=company.tracking_search_text or False,
         )
         return self._tracking_render('sale_order_tracking.tracking_search_page', values, status=status)
 

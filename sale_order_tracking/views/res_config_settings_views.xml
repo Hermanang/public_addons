@@ -50,6 +50,14 @@
                              help="Sous-domaine dédié aux clients (ex. https://suivi.mondomaine.com), servi par le reverse proxy. Utilisé dans les SMS, emails et bons de commande. Vide : adresse de l'ERP.">
                         <field name="tracking_public_url" placeholder="https://suivi.mondomaine.com" class="w-75 mt-2"/>
                     </setting>
+                    <setting id="tracking_search_texts" company_dependent="1"
+                             string="Page de recherche (grand écran)"
+                             help="Accroche et texte du panneau latéral de la page /track.">
+                        <div class="content-group">
+                            <div class="mt-2"><field name="tracking_search_title" class="w-100"/></div>
+                            <div><field name="tracking_search_text" class="w-100"/></div>
+                        </div>
+                    </setting>
                     <setting id="tracking_logo" company_dependent="1"
                              string="Logo de la page de suivi"
                              help="Version claire du logo, posée sur le bandeau marine de la page de suivi et des emails. Sans logo, le nom de la société est affiché.">
